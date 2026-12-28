@@ -15,6 +15,7 @@ const gridProjects = [
   { folder: "NIRAJ OFFICE", title: "Oculus", img: "/projects/NIRAJ OFFICE/1.webp" },
   { folder: "ALLOY", title: "ALLOY WORKSPACES", img: "/projects/ALLOY/1.webp" },
   { folder: "NOUVEAU HOME", title: "NOUVEAU HOME", img: "/projects/NOUVEAU HOME/1.webp" },
+  { folder: "RIVOLI", title: "RIVOLI", img: "/projects/RIVOLI/1.webp" },
   { folder: "ASIT THAKKAR", title: "THE LUMA HOME", img: "/projects/ASIT THAKKAR/1.webp" },
   { folder: "NIVARAAH", title: "NIVARAAH", img: "" },
   { folder: "KAZEHOME", title: "KAZE HOME", img: "" },
@@ -43,7 +44,8 @@ const projectToAug26Map = {
   'PKD OFFICE': 'PKD OFFICE',
   'RENAISSANCE 86': 'RENAISSANCE 86',
   'THE CANVAS HOME': 'THE CANVAS HOME - DARSHANA DOSHI',
-  'NIKET RANE': 'NIKET RANE'
+  'NIKET RANE': 'NIKET RANE',
+  'RIVOLI': 'RIVOLI'
 };
 
 const projectToUpdatedMap = {
