@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Navbar from './Navbar';
 import MenuOverlay from './MenuOverlay';
@@ -8,6 +8,154 @@ import FooterSection from './sections/FooterSection';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Maximize, Minimize, X, ArrowLeft } from 'lucide-react';
+
+// Keeps its own index so that changing image does not re-render the page gallery behind it
+function Lightbox({ title, images, startIndex, onClose }) {
+  const [activeIndex, setActiveIndex] = useState(startIndex);
+  const [shownIndex, setShownIndex] = useState(startIndex);
+  const thumbRefs = useRef([]);
+  const preloaded = useRef(new Map());
+
+  // Keep the current image up until the next one is decoded, then preload its neighbours
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = (index) => {
+      const src = images[(index + images.length) % images.length];
+      if (!preloaded.current.has(src)) {
+        const img = new window.Image();
+        img.src = src;
+        preloaded.current.set(src, img.decode().catch(() => {}));
+      }
+      return preloaded.current.get(src);
+    };
+
+    load(activeIndex).then(() => {
+      if (cancelled) return;
+      setShownIndex(activeIndex);
+      [1, -1, 2].forEach((offset) => load(activeIndex + offset));
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeIndex, images]);
+
+  const nextImage = () => {
+    setActiveIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const prevImage = () => {
+    setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  // Centering active thumbnail in horizontal scroll without scrolling the page
+  useEffect(() => {
+    const activeThumb = thumbRefs.current[activeIndex];
+    if (activeThumb) {
+      const container = activeThumb.parentElement;
+      if (container) {
+        const containerWidth = container.clientWidth;
+        const thumbLeft = activeThumb.offsetLeft;
+        const thumbWidth = activeThumb.clientWidth;
+        container.scrollTo({
+          left: thumbLeft - containerWidth / 2 + thumbWidth / 2,
+          behavior: 'smooth'
+        });
+      }
+    }
+  }, [activeIndex]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight') {
+        nextImage();
+      } else if (e.key === 'ArrowLeft') {
+        prevImage();
+      } else if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, images.length]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 md:p-8 select-none"
+    >
+      {/* Top Bar */}
+      <div className="flex items-center justify-between w-full text-[#D6CBBC]">
+        <span className="text-xs md:text-sm tracking-widest font-light uppercase">
+          {title} <span className="opacity-50">— {activeIndex + 1} / {images.length}</span>
+        </span>
+        <button
+          onClick={() => onClose()}
+          className="w-10 h-10 rounded-full bg-white/5 hover:bg-[#D6CBBC] hover:text-[#332820] flex items-center justify-center transition-all cursor-pointer border border-[#D6CBBC]/10"
+          aria-label="Close fullscreen view"
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      {/* Centered Image display */}
+      <div className="relative flex-1 flex items-center justify-center w-full h-full my-4 overflow-hidden">
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={shownIndex}
+            src={images[shownIndex]}
+            alt={`${title} - Image ${shownIndex + 1}`}
+            className="absolute inset-0 w-full h-full object-scale-down pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          />
+        </AnimatePresence>
+
+        {/* Navigation Arrows */}
+        <button
+          onClick={prevImage}
+          className="absolute left-2 md:left-4 w-12 h-12 rounded-full bg-white/5 hover:bg-[#D6CBBC] hover:text-[#332820] text-[#D6CBBC] flex items-center justify-center transition-all cursor-pointer border border-[#D6CBBC]/5"
+          aria-label="Previous image"
+        >
+          <ChevronLeft size={24} />
+        </button>
+        <button
+          onClick={nextImage}
+          className="absolute right-2 md:right-4 w-12 h-12 rounded-full bg-white/5 hover:bg-[#D6CBBC] hover:text-[#332820] text-[#D6CBBC] flex items-center justify-center transition-all cursor-pointer border border-[#D6CBBC]/5"
+          aria-label="Next image"
+        >
+          <ChevronRight size={24} />
+        </button>
+      </div>
+
+      {/* Thumbnail Navigation Strip */}
+      <div className="w-full max-w-[1000px] mx-auto overflow-hidden">
+        <div className="relative flex gap-2 overflow-x-auto py-2 scroll-smooth select-none scrollbar-none" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+          {images.map((img, idx) => (
+            <button
+              key={idx}
+              ref={(el) => (thumbRefs.current[idx] = el)}
+              onClick={() => setActiveIndex(idx)}
+              className={`relative w-16 h-12 md:w-20 md:h-14 shrink-0 overflow-hidden border transition-all ${idx === activeIndex
+                ? 'border-[#D6CBBC] scale-105 opacity-100'
+                : 'border-transparent opacity-40 hover:opacity-85'
+                }`}
+            >
+              <Image src={img} fill sizes="80px" quality={80} className="object-cover pointer-events-none" alt="" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function ProjectDetailClient({ project, images }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -26,8 +174,6 @@ export default function ProjectDetailClient({ project, images }) {
   const splitIndex = Math.ceil(paragraphs.length / 2);
   const leftColParagraphs = paragraphs.slice(0, splitIndex);
   const rightColParagraphs = paragraphs.slice(splitIndex);
-
-  const thumbRefs = useRef([]);
 
   const hasMany = images.length > 12;
   const shouldLimit = hasMany && !isExpanded;
@@ -92,45 +238,7 @@ export default function ProjectDetailClient({ project, images }) {
     );
   };
 
-  const nextImage = () => {
-    setActiveIndex((prev) => (prev + 1) % images.length);
-  };
-
-  const prevImage = () => {
-    setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  // Centering active thumbnail in horizontal scroll without scrolling the page
-  useEffect(() => {
-    const activeThumb = thumbRefs.current[activeIndex];
-    if (activeThumb) {
-      const container = activeThumb.parentElement;
-      if (container) {
-        const containerWidth = container.clientWidth;
-        const thumbLeft = activeThumb.offsetLeft;
-        const thumbWidth = activeThumb.clientWidth;
-        container.scrollTo({
-          left: thumbLeft - containerWidth / 2 + thumbWidth / 2,
-          behavior: 'smooth'
-        });
-      }
-    }
-  }, [activeIndex]);
-
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'ArrowRight') {
-        nextImage();
-      } else if (e.key === 'ArrowLeft') {
-        prevImage();
-      } else if (e.key === 'Escape' && isFullscreen) {
-        setIsFullscreen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFullscreen, images.length]);
+  const closeLightbox = useCallback(() => setIsFullscreen(false), []);
 
   // Body overflow locking when menu/fullscreen is open
   useEffect(() => {
@@ -386,78 +494,12 @@ export default function ProjectDetailClient({ project, images }) {
       {/* Fullscreen Lightbox Carousel Overlay */}
       <AnimatePresence>
         {isFullscreen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 md:p-8 select-none"
-          >
-            {/* Top Bar */}
-            <div className="flex items-center justify-between w-full text-[#D6CBBC]">
-              <span className="text-xs md:text-sm tracking-widest font-light uppercase">
-                {project.title} <span className="opacity-50">— {activeIndex + 1} / {images.length}</span>
-              </span>
-              <button
-                onClick={() => setIsFullscreen(false)}
-                className="w-10 h-10 rounded-full bg-white/5 hover:bg-[#D6CBBC] hover:text-[#332820] flex items-center justify-center transition-all cursor-pointer border border-[#D6CBBC]/10"
-                aria-label="Close fullscreen view"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Centered Image display */}
-            <div className="relative flex-1 flex items-center justify-center w-full h-full my-4 overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeIndex}
-                  src={images[activeIndex]}
-                  alt={`${project.title} - Image ${activeIndex + 1}`}
-                  className="max-w-full max-h-full object-contain pointer-events-none"
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.4, ease: [0.76, 0, 0.24, 1] }}
-                />
-              </AnimatePresence>
-
-              {/* Navigation Arrows */}
-              <button
-                onClick={prevImage}
-                className="absolute left-2 md:left-4 w-12 h-12 rounded-full bg-white/5 hover:bg-[#D6CBBC] hover:text-[#332820] text-[#D6CBBC] flex items-center justify-center transition-all cursor-pointer border border-[#D6CBBC]/5"
-                aria-label="Previous image"
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button
-                onClick={nextImage}
-                className="absolute right-2 md:right-4 w-12 h-12 rounded-full bg-white/5 hover:bg-[#D6CBBC] hover:text-[#332820] text-[#D6CBBC] flex items-center justify-center transition-all cursor-pointer border border-[#D6CBBC]/5"
-                aria-label="Next image"
-              >
-                <ChevronRight size={24} />
-              </button>
-            </div>
-
-            {/* Thumbnail Navigation Strip */}
-            <div className="w-full max-w-[1000px] mx-auto overflow-hidden">
-              <div className="relative flex gap-2 overflow-x-auto py-2 scroll-smooth select-none scrollbar-none" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
-                {images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    ref={(el) => (thumbRefs.current[idx] = el)}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`relative w-16 h-12 md:w-20 md:h-14 shrink-0 overflow-hidden border transition-all ${idx === activeIndex
-                      ? 'border-[#D6CBBC] scale-105 opacity-100'
-                      : 'border-transparent opacity-40 hover:opacity-85'
-                      }`}
-                  >
-                    <Image src={img} fill sizes="80px" quality={80} className="object-cover pointer-events-none" alt="" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+          <Lightbox
+            title={project.title}
+            images={images}
+            startIndex={activeIndex}
+            onClose={closeLightbox}
+          />
         )}
       </AnimatePresence>
     </>
