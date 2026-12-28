@@ -75,12 +75,18 @@ export const gridProjects = [
     href: "/projects/rivoli",
     projectName: "Rivoli",
     projectType: "Restaurant Interior Design",
-    // TODO: replace placeholder copy and add area and year
+    area: "5,000 sq. ft.",
+    // TODO: add year
     description: [
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-      "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-      "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
-      "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt."
+      "Located in the heart of Nashik, this 5,000 sq. ft. multi-cuisine restaurant was envisioned as more than just a place to dine—it was designed as an experience that evokes a sense of warmth, familiarity and understated luxury.",
+      "The design intent was rooted in creating a space that feels welcoming and intimate, yet sophisticated and contemporary. We wanted to move away from the conventional idea of a restaurant and instead create an environment that feels almost like an extension of home—a place where people can slow down, connect, linger and enjoy the experience around them.",
+      "The material palette plays a significant role in establishing this character. A thoughtful combination of rich materials, tactile textures and warm finishes creates depth and visual interest throughout the space. Every surface has been carefully considered to add to the sensory experience, allowing the interiors to feel layered without becoming overwhelming.",
+      "Lighting was another key element in shaping the atmosphere. Rather than relying on bright, uniform illumination, the restaurant uses soft, diffused and carefully layered lighting to create pockets of warmth and intimacy. The lighting accentuates the textures and architectural elements while allowing the overall space to retain a relaxed, inviting quality. As the evening progresses, the ambience transforms, becoming even more cocooning and immersive.",
+      "The bar is designed as the hero element of the restaurant—a strong architectural and visual focal point that immediately draws the eye. Conceived almost as a sculptural installation, it anchors the space and creates a natural point of engagement. Its detailing, materiality and lighting come together to give it a distinct identity while seamlessly integrating it with the larger design language.",
+      "Adding another layer of drama is the striking red-toned ceiling, which becomes one of the defining visual elements of the restaurant. The bold colour introduces warmth and energy while creating a sense of intimacy by visually bringing the ceiling closer to the dining environment. Rather than functioning simply as a decorative element, the ceiling becomes an important part of the spatial experience—giving the restaurant a strong visual identity and an unmistakable sense of character.",
+      "The overall design is an exercise in balance—between boldness and restraint, sophistication and comfort, contemporary design and a familiar sense of home. The intent was never to create a space that feels overly designed, but rather one where every element comes together naturally.",
+      "From the choice of materials and textures to the carefully calibrated lighting, the bar and the dramatic ceiling, each detail has been thoughtfully orchestrated to contribute to the larger narrative.",
+      "The result is a restaurant that feels warm, expressive and deeply inviting—a space designed not just to be seen, but to be experienced. A setting that encourages people to stay a little longer, connect a little more, and leave with a lasting memory of the space."
     ]
   },
   {

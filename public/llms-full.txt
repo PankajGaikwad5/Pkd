@@ -70,6 +70,12 @@
 - **Location**: Mumbai, India
 - **Project Type**: Coastal / Luxury Residential Design
 
+### 9. Rivoli
+- **Location**: Nashik, India
+- **Area**: 5,000 sq. ft.
+- **Project Type**: Restaurant Interior Design
+- **Key Details**: A multi-cuisine restaurant designed to feel like an extension of home, balancing warmth and familiarity with understated luxury. Features rich materials and tactile textures, soft and carefully layered lighting, a sculptural bar as the hero element, and a striking red-toned ceiling.
+
 ---
 
 ## Website Architecture, Design & Technical Credits
